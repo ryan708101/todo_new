@@ -1,18 +1,14 @@
-let todos = [];
-
 export default function handler(req, res) {
-  if (req.method === "POST") {
-    const { task } = req.body;
+  global.todos = global.todos || [];
 
-    const newTodo = {
-      id: Date.now(),
-      task,
-    };
+  const { task } = req.body;
 
-    todos.push(newTodo);
+  const newTodo = {
+    id: Date.now(),
+    task,
+  };
 
-    return res.status(200).json(newTodo);
-  }
+  global.todos.push(newTodo);
 
-  res.status(405).send("Method Not Allowed");
+  res.status(200).json(newTodo);
 }

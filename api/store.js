@@ -1,0 +1,1 @@
+global.todos = global.todos || [];

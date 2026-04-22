@@ -1,52 +1,57 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function App() {
   const [task, setTask] = useState("");
   const [todos, setTodos] = useState([]);
 
-  const fetchTodos = async () => {
-    const res = await fetch("/api/getTodos");
-    const data = await res.json();
-    setTodos(data);
+  // ➕ ADD TODO
+  const addTodo = () => {
+    if (task.trim() === "") return;
+
+    const newTodo = {
+      id: Date.now(),
+      task: task,
+    };
+
+    setTodos([...todos, newTodo]); // 👈 IMPORTANT LINE
+    setTask(""); // clear input
   };
 
-  useEffect(() => {
-    fetchTodos();
-  }, []);
-
-  const addTodo = async () => {
-    await fetch("/api/addTodo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task }),
-    });
-
-    setTask("");
-    fetchTodos();
-  };
-
-  const deleteTodo = async (id) => {
-    await fetch(`/api/deleteTodo?id=${id}`);
-    fetchTodos();
+  // DELETE TODO
+  const deleteTodo = (id) => {
+    const updatedTodos = todos.filter((todo) => todo.id !== id);
+    setTodos(updatedTodos);
   };
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1>Serverless Todo App</h1>
+    <div style={{ padding: "20px" }}>
+      <h1>Serverless Todo Demo </h1>
 
+      {/* INPUT */}
       <input
+        type="text"
         value={task}
         onChange={(e) => setTask(e.target.value)}
         placeholder="Enter task"
       />
 
-      <button onClick={addTodo}>Add</button>
+      {/* ADD BUTTON */}
+      <button onClick={addTodo} style={{ marginLeft: "10px" }}>
+        Add
+      </button>
 
-      <ul>
-        {todos.map((t) => (
-          <li key={t.id}>
-            {t.task}
-            <button onClick={() => deleteTodo(t.id)}>❌</button>
+      {/* TODO LIST */}
+      <ul style={{ marginTop: "20px" }}>
+        {todos.map((todo) => (
+          <li key={todo.id} style={{ marginBottom: "10px" }}>
+            {todo.task}
+
+            <button
+              onClick={() => deleteTodo(todo.id)}
+              style={{ marginLeft: "10px" }}
+            >
+              ❌
+            </button>
           </li>
         ))}
       </ul>
